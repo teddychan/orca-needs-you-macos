@@ -8,6 +8,8 @@
 	<string>Orca Needs You</string>
 	<key>CFBundleExecutable</key>
 	<string>OrcaNeedsYou</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.dragonapp.orca-needs-you</string>
 	<key>CFBundleLocalizations</key>

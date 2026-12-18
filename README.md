@@ -60,7 +60,7 @@ in `~/Applications` and launches it, so it never collides with an installed rele
 | `Sources/NeedsYouCore` | Pure logic: the Orca source and its JSON parser, the Needs-you store, the notifier's decisions, the opener's plan |
 | `Sources/OrcaNeedsYou` | The app: status item, menu panel, Settings panes, notifications |
 | `Tests/NeedsYouCoreTests` | Behaviour tests through a fake source and clock, and parser tests on recorded Orca output (made-up bots and Macs) |
-| `App/` | Bundle inputs (`Info.plist`) |
+| `App/` | Bundle inputs: `Info.plist`, `AppIcon.icns`, and the icon's source art in `AppIcon.xcassets` (drawn by `scripts/make-app-icon.py`) |
 
 ## License
 

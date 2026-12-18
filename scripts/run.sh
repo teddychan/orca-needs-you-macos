@@ -114,7 +114,7 @@ stamp DragonBuildChannel Debug
 # SwiftPM resource bundles (the kit's strings and the app's own) go in Contents/Resources.
 cp -R "$BIN_DIR"/*.bundle "$APP/Contents/Resources/" 2>/dev/null || true
 
-# App icon, when App/AppIcon.icns exists. v1.0.0 has none yet.
+# App icon (CFBundleIconFile = AppIcon); scripts/make-app-icon.py draws it.
 if [[ -f "$INPUTS/AppIcon.icns" ]]; then
   cp "$INPUTS/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
   stamp CFBundleIconFile AppIcon
