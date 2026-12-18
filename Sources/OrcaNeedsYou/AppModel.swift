@@ -15,6 +15,7 @@ final class AppModel {
     @ObservationIgnored private let settings: SettingsModel
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private var recheckRequested = false
 
     /// Called after every check, so the owner can redraw the bell.
     @ObservationIgnored var onStateChange: ((NeedsYouState) -> Void)?
@@ -51,13 +52,21 @@ final class AppModel {
     func checkNow() { restartLoop() }
 
     private func checkOnce() async {
-        guard !isChecking else { return }
+        // A check already running finishes first; the asked-for one follows straight after.
+        guard !isChecking else {
+            recheckRequested = true
+            return
+        }
         isChecking = true
-        defer { isChecking = false }
         let newState = await store.refresh()
         state = newState
         onStateChange?(newState)
         let banners = notifier.banners(for: newState, settings: settings.notifierSettings, now: Date())
         for banner in banners { poster.post(banner) }
+        isChecking = false
+        if recheckRequested {
+            recheckRequested = false
+            restartLoop()
+        }
     }
 }
