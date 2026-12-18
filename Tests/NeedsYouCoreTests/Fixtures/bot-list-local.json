@@ -1,0 +1,5 @@
+{"id":"req-3","ok":true,"result":{"bots":[
+ {"id":"bot-ada","name":"Ada - Builder","agent":"claude","paused":false,"linked":[],"specialty":"Builds things.","chats":{"count":3,"home":true}},
+ {"id":"bot-basil","name":"Basil - Scout","agent":"codex","paused":true,"linked":[],"specialty":"Looks around.","chats":{"count":1,"home":true}},
+ {"id":"bot-cora","name":"Cora - Keeper","agent":"claude","paused":false,"specialty":"Keeps the shelves.","linked":[],"server":{"name":"Workshop Mini","on":"Workshop Mini"}}
+],"unreachable":[],"clients":[]},"_meta":{"runtimeId":"runtime-1"}}

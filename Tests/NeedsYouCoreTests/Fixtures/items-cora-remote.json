@@ -1,0 +1,3 @@
+{"id":"req-7","ok":true,"result":{"botId":"bot-cora","botName":"Cora - Keeper","items":[
+ {"uid":"item-cora-7","number":7,"owner":{"botId":"bot-cora","name":"Cora - Keeper"},"assignee":{"kind":"owner","name":"Owner"},"title":"Shelf B is full","description":"","doneMeans":"Space found.","status":"needs-you","chat":{"id":"chat:session-cora-1","kind":"chat","title":"Shelves"},"madeBy":null,"question":"Move the old jars to the cellar?","closeNote":null,"wait":null,"links":[],"version":3,"lastEventId":"e5","othersLastEventId":"e4","snoozedUntil":null,"lastActivityAt":1797585000000,"createdAt":1797584000000,"updatedAt":1797585000000,"closedAt":null}
+],"counts":{"canceled":0,"done":1,"waiting":0}},"_meta":{"runtimeId":"runtime-2"}}

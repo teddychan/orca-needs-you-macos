@@ -1,0 +1,71 @@
+/* Orca Needs You: English. Every visible string comes from here, so languages can be added later. */
+
+/* Menu */
+"app.menu.nothing" = "Nothing needs you";
+"app.menu.header.one" = "1 item needs you";
+"app.menu.header.many" = "%d items need you";
+"app.menu.checking" = "Checking…";
+"app.menu.checked.seconds" = "checked %d s ago";
+"app.menu.checked.minutes" = "checked %d min ago";
+"app.menu.checkNow" = "Check now";
+"app.menu.openInOrca" = "Open in Orca";
+"app.menu.orcaMissing" = "Orca is not installed on this Mac.";
+"app.menu.noMacAnswered" = "No Mac answered. The count may be missing items.";
+"app.menu.macUnreachable.one" = "%@ did not answer. Its items are not counted.";
+"app.menu.macUnreachable.many" = "%@ did not answer. Their items are not counted.";
+
+/* Wait times */
+"app.wait.now" = "now";
+"app.wait.minutes" = "%d min";
+"app.wait.hours" = "%d h";
+"app.wait.days" = "%d d";
+
+/* Bell, for VoiceOver and the tooltip */
+"app.bell.warning" = "A Mac did not answer";
+"app.bell.missing" = "Orca Needs You cannot see Orca";
+
+/* Notification */
+"app.banner.title" = "%@ needs you";
+
+/* Settings: General */
+"app.pane.general" = "General";
+"app.general.startup" = "Startup";
+"app.general.launchAtLogin" = "Launch at login";
+"app.general.launchAtLoginHint" = "Starts with your Mac so nothing waits unseen.";
+"app.general.menuBar" = "Menu Bar";
+"app.general.orangeBell" = "Orange bell when items wait";
+"app.general.orangeBellHint" = "Off keeps the bell in the menu bar colour; the count still shows.";
+"app.general.notifications" = "Notifications";
+"app.general.banners" = "New item banner";
+"app.general.bannersHint" = "One banner when a bot starts waiting on you.";
+"app.general.quietHours" = "Quiet hours";
+"app.general.quietHoursHint" = "Banners arrive silently from 23:30 to 11:00.";
+"app.general.macs" = "Macs";
+"app.general.macsHint" = "Every Mac this Orca is linked to. Add or remove Macs in Orca.";
+"app.general.interval" = "Check every";
+"app.general.interval.30s" = "30 seconds";
+"app.general.interval.1m" = "1 minute";
+"app.general.interval.minutes" = "%d minutes";
+
+/* Macs */
+"app.macs.thisMac" = "This Mac";
+"app.macs.connected.none" = "Connected · no items";
+"app.macs.connected.one" = "Connected · 1 item";
+"app.macs.connected.many" = "Connected · %d items";
+"app.macs.unreachable" = "Did not answer";
+"app.macs.orcaMissing" = "Orca not installed";
+
+/* Backup & Restore */
+"app.backup.contents" = "Your settings: launch at login, the bell, notifications, quiet hours and the check interval.";
+
+/* Uninstall */
+"app.uninstall.item.app" = "The app and its login item";
+"app.uninstall.item.settings" = "All settings";
+"app.uninstall.item.notifications" = "Its notifications in Notification Centre";
+
+/* What's New */
+"app.whatsNew.summary" = "The first release: see every Orca item that waits on you, from the menu bar.";
+"app.whatsNew.added1" = "A bell in the menu bar that rings, turns orange and shows how many items need you, from every bot on every Mac your Orca is linked to.";
+"app.whatsNew.added2" = "A menu listing each waiting item, oldest first, with its bot, Mac, wait, title and question, and an Open in Orca button.";
+"app.whatsNew.added3" = "One notification when an item first needs you, silent from 23:30 to 11:00.";
+"app.whatsNew.added4" = "A yellow bell when a Mac does not answer, so a missing Mac never looks like zero items.";

@@ -1,0 +1,3 @@
+{"id":"req-4","ok":true,"result":{"bots":[
+ {"id":"bot-cora","name":"Cora - Keeper","agent":"claude","paused":false,"linked":[],"specialty":"Keeps the shelves.","chats":{"count":2,"home":true}}
+],"unreachable":[],"clients":[]},"_meta":{"runtimeId":"runtime-2"}}
