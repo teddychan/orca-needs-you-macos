@@ -20,6 +20,16 @@ public struct Mac: Hashable, Sendable, Identifiable {
     public static func local(named name: String) -> Mac {
         Mac(id: localID, name: name)
     }
+
+    /// Stands for every saved environment when Orca could not list them, so the Macs it would
+    /// have checked show as not answering instead of quietly vanishing.
+    public static let otherMacsID = ":other-macs"
+
+    public static func otherMacs(named name: String) -> Mac {
+        Mac(id: otherMacsID, name: name)
+    }
+
+    public var isOtherMacs: Bool { id == Mac.otherMacsID }
 }
 
 /// An item that waits on the owner ("Needs you"), from one bot on one Mac.

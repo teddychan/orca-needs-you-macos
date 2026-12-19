@@ -153,7 +153,7 @@ struct OrcaCLISourceTests {
         #expect(snapshot.macs.map(\.status) == [.ok(itemCount: 2)])
     }
 
-    @Test(arguments: [ScriptedRunner.Reply.fail, .timeout, .fixture("error")])
+    @MainActor @Test(arguments: [ScriptedRunner.Reply.fail, .timeout, .fixture("error")])
     func aFailedListOfOtherMacsIsAWarningNotSilence(_ reply: ScriptedRunner.Reply) async {
         var replies = healthy
         replies["environment list --json"] = reply
@@ -166,7 +166,7 @@ struct OrcaCLISourceTests {
         #expect(state.bell == .warning(count: 3))
     }
 
-    @Test func noMacAnsweringIsTheCrossedBellNotAnEmptyList() async {
+    @MainActor @Test func noMacAnsweringIsTheCrossedBellNotAnEmptyList() async {
         let (source, _) = source([
             "environment list --json": .fail,
             "bot list --json": .fail,

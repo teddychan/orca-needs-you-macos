@@ -33,34 +33,39 @@ public protocol CommandRunner: Sendable {
 public struct OrcaCLISource: OrcaSource {
     private let runner: any CommandRunner
     private let localMacName: String
+    private let otherMacsName: String
     private let timeout: Duration
     private let botsInParallel: Int
 
     public init(
         runner: any CommandRunner,
         localMacName: String,
+        otherMacsName: String = "Other Macs",
         timeout: Duration = .seconds(20),
         botsInParallel: Int = 4
     ) {
         self.runner = runner
         self.localMacName = localMacName
+        self.otherMacsName = otherMacsName
         self.timeout = timeout
         self.botsInParallel = max(1, botsInParallel)
     }
 
     public func fetchAll() async -> SourceSnapshot {
         let local = Mac.local(named: localMacName)
-        let environments: [OrcaJSON.Environment]
+        // Nil when Orca could not list its saved environments: those Macs are then reported as
+        // not answering, never left out as if they had nothing.
+        let environments: [OrcaJSON.Environment]?
         do {
             let result = try await runner.run(["environment", "list", "--json"], timeout: timeout)
-            environments = (try? OrcaJSON.environments(from: result.stdout)) ?? []
+            environments = result.timedOut ? nil : try? OrcaJSON.environments(from: result.stdout)
         } catch CommandError.toolMissing {
             return SourceSnapshot(items: [], macs: [MacResult(mac: local, status: .orcaMissing)])
         } catch {
-            environments = []
+            environments = nil
         }
 
-        let macs = [local] + environments.map { Mac(id: $0.id, name: $0.name) }
+        let macs = [local] + (environments ?? []).map { Mac(id: $0.id, name: $0.name) }
         let perMac = await withTaskGroup(of: (Int, MacResult, [NeedsYouItem]).self) { group in
             for (index, mac) in macs.enumerated() {
                 group.addTask {
@@ -72,9 +77,12 @@ public struct OrcaCLISource: OrcaSource {
             for await entry in group { collected.append(entry) }
             return collected.sorted { $0.0 < $1.0 }
         }
+        let otherMacs = environments == nil
+            ? [MacResult(mac: .otherMacs(named: otherMacsName), status: .unreachable)]
+            : []
         return SourceSnapshot(
             items: perMac.flatMap { $0.2 },
-            macs: perMac.map { $0.1 }
+            macs: perMac.map { $0.1 } + otherMacs
         )
     }
 
