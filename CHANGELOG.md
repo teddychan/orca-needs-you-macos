@@ -10,6 +10,7 @@
   and an Open in Orca button that opens the item's chat in Orca.
 - One notification when an item first needs you, silent from 23:30 to 11:00.
 - A yellow bell and a warning when a Mac does not answer, or when Orca cannot list the other
-  Macs; a crossed-out grey bell when Orca is missing or no Mac answers.
+  Macs; a crossed-out grey bell when Orca is missing or no Mac answers. A Mac that is slow to
+  answer counts as not answering after 20 seconds, and the other Macs' items still show.
 - Settings: launch at login, orange bell, new item banner, quiet hours, check interval, and each
   Mac with its state and item count.
