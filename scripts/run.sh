@@ -176,7 +176,7 @@ if [[ -n "$EXPORT_DIR" ]]; then
   echo "  signed by:      $(codesign -dvv "$EXPORTED" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
   echo "  requirement:    $(codesign -d -r - "$EXPORTED" 2>&1 | sed -n 's/^designated => //p')"
   echo "  CDHash:         $(codesign -dvvv "$EXPORTED" 2>&1 | sed -n 's/^CDHash=//p')"
-  echo "  binary SHA256:  $(shasum -a 256 "$EXPORTED/Contents/MacOS/$EXEC_NAME" | cut -d' ' -f1)"
+  echo "  binary SHA256:  $(/sbin/sha256sum "$EXPORTED/Contents/MacOS/$EXEC_NAME" | cut -d' ' -f1)"
   exit 0
 fi
 
