@@ -89,12 +89,15 @@ final class ScriptedRunner: CommandRunner, @unchecked Sendable {
         case timeout
         case missingTool
         case fail
+        /// Never answers and ignores cancellation, the worst a stuck call can do.
+        case hang
     }
 
     private let lock = NSLock()
     private let replies: [String: Reply]
     private let fallback: Reply
     private(set) var calls: [[String]] = []
+    private var stuck: [CheckedContinuation<Void, Never>] = []
 
     init(_ replies: [String: Reply], fallback: Reply = .fixture("items-empty")) {
         self.replies = replies
@@ -112,6 +115,11 @@ final class ScriptedRunner: CommandRunner, @unchecked Sendable {
             throw CommandError.toolMissing
         case .fail:
             return CommandResult(exitCode: 1, stdout: Data("not json".utf8))
+        case .hang:
+            await withCheckedContinuation { continuation in
+                lock.withLock { stuck.append(continuation) }
+            }
+            return CommandResult(exitCode: 0, stdout: Data())
         }
     }
 }

@@ -6,14 +6,19 @@ import Foundation
 /// next check. Orca's own session variables are left out of the child's environment: a check
 /// must read the owner's Orca as the owner would, not as whichever chat started the app.
 public struct ProcessCommandRunner: CommandRunner {
-    private let locator: OrcaToolLocator
+    private let locate: @Sendable () -> String?
 
     public init(locator: OrcaToolLocator = OrcaToolLocator()) {
-        self.locator = locator
+        self.locate = { locator.locate() }
+    }
+
+    /// Runs a given program instead of Orca's tool; for tests.
+    init(toolPath: String) {
+        self.locate = { toolPath }
     }
 
     public func run(_ arguments: [String], timeout: Duration) async throws -> CommandResult {
-        guard let tool = locator.locate() else { throw CommandError.toolMissing }
+        guard let tool = locate() else { throw CommandError.toolMissing }
         let child = ChildProcess(tool: tool, arguments: arguments)
         do {
             try child.start()

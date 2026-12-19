@@ -187,6 +187,56 @@ struct OrcaCLISourceTests {
         #expect(snapshot.items.map(\.uid) == ["item-ada-20"])
     }
 
+    // A stuck call (one that never answers and ignores being cancelled) must not hold the list:
+    // the check ends at the per-call timeout, the Mac that is stuck counts as not answering, and
+    // every other Mac's items still show.
+    private func timed(_ replies: [String: ScriptedRunner.Reply]) async -> (SourceSnapshot, Duration) {
+        let runner = ScriptedRunner(replies)
+        let source = OrcaCLISource(runner: runner, localMacName: "Test Studio",
+                                   otherMacsName: "Other Macs", timeout: .milliseconds(300))
+        let clock = ContinuousClock()
+        let start = clock.now
+        let snapshot = await source.fetchAll()
+        return (snapshot, clock.now - start)
+    }
+
+    @Test func aStuckOtherMacDoesNotHoldThisMacsItems() async {
+        var replies = healthy
+        replies["bot list --json --environment env-workshop"] = .hang
+        let (snapshot, took) = await timed(replies)
+        #expect(took < .seconds(2))
+        #expect(snapshot.items.count == 3)
+        #expect(snapshot.macs.map(\.status) == [.ok(itemCount: 3), .unreachable])
+    }
+
+    @Test func aStuckBotCallOnAnotherMacDoesNotHoldTheList() async {
+        var replies = healthy
+        replies[itemsCall("Cora - Keeper", environment: "env-workshop")] = .hang
+        let (snapshot, took) = await timed(replies)
+        #expect(took < .seconds(2))
+        #expect(snapshot.items.count == 3)
+        #expect(snapshot.macs.map(\.status) == [.ok(itemCount: 3), .unreachable])
+    }
+
+    @Test func aStuckListOfOtherMacsStillShowsThisMacsItems() async {
+        var replies = healthy
+        replies["environment list --json"] = .hang
+        let (snapshot, took) = await timed(replies)
+        #expect(took < .seconds(2))
+        #expect(snapshot.items.count == 3)
+        #expect(snapshot.macs.map(\.status) == [.ok(itemCount: 3), .unreachable])
+        #expect(snapshot.macs.last?.mac == Mac.otherMacs(named: "Other Macs"))
+    }
+
+    @Test func aStuckCallOnThisMacEndsTheCheckAtTheTimeout() async {
+        var replies = healthy
+        replies[itemsCall("Ada - Builder")] = .hang
+        let (snapshot, took) = await timed(replies)
+        #expect(took < .seconds(2))
+        #expect(snapshot.macs.map(\.status) == [.unreachable, .ok(itemCount: 1)])
+        #expect(snapshot.items.map(\.uid) == ["item-cora-7"])
+    }
+
     @MainActor @Test func endToEndThroughTheStore() async {
         let (source, _) = source(healthy)
         let now = Date(timeIntervalSince1970: 1_797_600_000)
