@@ -10,6 +10,8 @@ Test fixtures use made-up bots ("Ada - Builder") and Macs ("Workshop Mini").
 - `bash scripts/run.sh <commit-count> <commit-date>` builds, installs and launches the Debug app
   (`Orca Needs You Debug`, `com.dragonapp.orca-needs-you.debug`). Never change that id: the
   notification permission is tied to it.
+- `bash scripts/run.sh --build-only <new-export-dir> <commit-count> <commit-date>` builds and signs
+  the same Debug app into that folder, with a zip, and installs and launches nothing.
 
 ## Design
 

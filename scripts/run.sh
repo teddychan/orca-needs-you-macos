@@ -12,6 +12,13 @@ set -euo pipefail
 #
 # or in one line: bash scripts/run.sh "$(git rev-list --count HEAD)" "$(git log -1 --format=%cI)"
 #
+# Build only, with no install and no launch (for a headless build check):
+#
+#   bash scripts/run.sh --build-only /tmp/orca-needs-you-debug-12 12 2026-12-18T16:55:11+08:00
+#
+# writes "Orca Needs You Debug.app" and "Orca Needs You Debug.zip" into that new folder (it must
+# not exist yet) and prints the binary's SHA256 and the signature's CDHash.
+#
 # The build number and commit date come in as arguments, so the script itself never runs git.
 #
 # The Debug build gets its OWN identity ("Orca Needs You Debug", a fixed .debug bundle id) so its
@@ -30,8 +37,23 @@ if [[ ! -f Package.swift || ! -f scripts/run.sh || ! -d "$INPUTS" ]]; then
   exit 2
 fi
 
+EXPORT_DIR=""
+if [[ "${1:-}" == "--build-only" ]]; then
+  if [[ $# -ne 4 ]]; then
+    echo "usage: bash scripts/run.sh --build-only <export-dir> <build-number> <commit-date>" >&2
+    exit 2
+  fi
+  EXPORT_DIR="$2"
+  shift 2
+  if [[ -z "$EXPORT_DIR" || -e "$EXPORT_DIR" ]]; then
+    echo "error: the export folder must be a new path, got '$EXPORT_DIR'." >&2
+    exit 2
+  fi
+fi
+
 if [[ $# -ne 2 ]]; then
   echo "usage: bash scripts/run.sh <build-number> <commit-date>" >&2
+  echo "       bash scripts/run.sh --build-only <export-dir> <build-number> <commit-date>" >&2
   echo "       the commit count and the commit's ISO 8601 date; see the Usage note at the top." >&2
   exit 2
 fi
@@ -120,10 +142,11 @@ if [[ -f "$INPUTS/AppIcon.icns" ]]; then
   stamp CFBundleIconFile AppIcon
 fi
 
-# Sparkle.framework (linked by DragonKitUpdates) must sit in Contents/Frameworks.
-SPARKLE_FW=$(find "$PWD/.build" -type d -name 'Sparkle.framework' -path '*macos*' -print -quit 2>/dev/null || true)
-if [[ -z "$SPARKLE_FW" ]]; then
-  echo "error: Sparkle.framework not found under .build; the app cannot launch without it." >&2
+# Sparkle.framework (linked by DragonKitUpdates) must sit in Contents/Frameworks. SwiftPM copies
+# the copy it linked against next to the binary.
+SPARKLE_FW="$BIN_DIR/Sparkle.framework"
+if [[ ! -d "$SPARKLE_FW" ]]; then
+  echo "error: Sparkle.framework not found in $BIN_DIR; the app cannot launch without it." >&2
   exit 1
 fi
 cp -R "$SPARKLE_FW" "$APP/Contents/Frameworks/"
@@ -132,6 +155,30 @@ install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/Mac
 # No --options runtime: a self-signed build with the hardened runtime cannot load Sparkle.
 codesign --force --deep --sign "$SIGN_IDENTITY" "$APP"
 echo "Signed with '$SIGN_IDENTITY'."
+
+if [[ -n "$EXPORT_DIR" ]]; then
+  mkdir -p "$EXPORT_DIR"
+  EXPORTED="$EXPORT_DIR/$APP_NAME.app"
+  ZIP="$EXPORT_DIR/$APP_NAME.zip"
+  ditto "$APP" "$EXPORTED"
+  rm -rf "$APP"
+  ditto -c -k --sequesterRsrc --keepParent "$EXPORTED" "$ZIP"
+  codesign --verify --deep --strict "$EXPORTED"
+  PLIST="$EXPORTED/Contents/Info.plist"
+  echo
+  echo "Built \"$APP_NAME\" (not installed, not launched)"
+  echo "  App:            $EXPORTED"
+  echo "  Zip:            $ZIP"
+  echo "  id:             $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
+  echo "  version:        $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")"
+  echo "  build:          $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")"
+  echo "  commit date:    $(/usr/libexec/PlistBuddy -c 'Print :DragonCommitDate' "$PLIST")"
+  echo "  signed by:      $(codesign -dvv "$EXPORTED" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
+  echo "  requirement:    $(codesign -d -r - "$EXPORTED" 2>&1 | sed -n 's/^designated => //p')"
+  echo "  CDHash:         $(codesign -dvvv "$EXPORTED" 2>&1 | sed -n 's/^CDHash=//p')"
+  echo "  binary SHA256:  $(shasum -a 256 "$EXPORTED/Contents/MacOS/$EXEC_NAME" | cut -d' ' -f1)"
+  exit 0
+fi
 
 # Guards before anything is stopped or replaced: only ever the Debug name and id.
 if [[ "$APP_NAME" != "Orca Needs You Debug" || "$EXEC_NAME" != "Orca Needs You Debug" ]]; then
