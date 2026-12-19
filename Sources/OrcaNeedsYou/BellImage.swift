@@ -46,9 +46,8 @@ enum BellImage {
         }
 
         let size = base.size
-        // Read-only inside the drawing handler, which AppKit may call off the main thread.
-        nonisolated(unsafe) let symbolImage = base
-        nonisolated(unsafe) let ink = color ?? .black
+        let symbolImage = base
+        let ink = color ?? .black
         let image = NSImage(size: size, flipped: false) { rect in
             symbolImage.draw(in: rect)
             let font = NSFont.systemFont(ofSize: badge.count > 1 ? 6.5 : 7.5, weight: .heavy)
