@@ -1,0 +1,67 @@
+name: Release Orca Needs You
+
+# Tagging vX.Y.Z builds, signs (Developer ID + hardened runtime), notarizes, staples and
+# publishes Orca Needs You: a GitHub Release on this repo, an EdDSA-signed Sparkle appcast
+# committed to this repo (docs/orca-needs-you/appcast.xml, served via raw.githubusercontent,
+# matching SUFeedURL in App/Info.plist), and a Homebrew cask bump in teddychan/homebrew-tap.
+# No Mac App Store build. Thin caller of the shared reusable workflow in
+# teddychan/dragon-release-ci, the same one Spectacle 2 and ClipMenu 2 call.
+#
+# The reusable workflow is pinned by full commit SHA (the tag it was cut as is in the comment
+# beside it), because this repo allows only SHA-pinned actions. To move to a newer release,
+# replace the SHA with that tag's commit and update the comment.
+#
+# Secrets are inherited from this repo's Actions secrets:
+#   DEVELOPER_ID_CERT_P12_BASE64, DEVELOPER_ID_CERT_PASSWORD,
+#   NOTARY_KEY_ID, NOTARY_ISSUER_ID, NOTARY_KEY_P8_BASE64,
+#   SPARKLE_EDDSA_PRIVATE_KEY, PUBLIC_RELEASE_TOKEN
+on:
+  push:
+    tags:
+      - 'v*'
+  # Verification only: run the tag gate and the whole build from a branch, publish nothing.
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: 'Run the gate and build, publish nothing'
+        type: boolean
+        default: true
+      release_tag:
+        description: 'Optional: an EXISTING exact vX.Y.Z tag to build. The job checks out that commit rather than the branch head. Leave empty to build this branch.'
+        type: string
+        default: ''
+
+# The reusable workflow creates the GitHub Release and merges its own appcast PR. This repo's
+# default workflow token is read-only, so grant write here or the call is rejected at startup.
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    uses: teddychan/dragon-release-ci/.github/workflows/release-macos.yml@5456fedfe4883f20cbc75c20a6a2cf60faea163b # v6.12.0
+    secrets: inherit
+    with:
+      # `inputs` exists only for workflow_dispatch; on a tag push it is absent, so guard on the
+      # event and let a tag push resolve to literals.
+      verify_only: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_only || false }}
+      release_tag: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || '' }}
+      # The config first (the version and section checks read it), then the strings it uses.
+      whats_new_path: >-
+        Sources/OrcaNeedsYou/WhatsNewConfig.swift
+        Sources/OrcaNeedsYou/Resources/en.lproj/Localizable.strings
+      build_kind: swiftpm
+      app_slug: orca-needs-you
+      appcast_repo: teddychan/orca-needs-you-macos
+      # Package.swift is at the repo root; Info.plist and AppIcon.icns are in App/.
+      swiftpm_working_directory: '.'
+      swiftpm_bundle_inputs_directory: App
+      swiftpm_product_name: OrcaNeedsYou
+      swiftpm_app_name_template: 'Orca Needs You'
+      swiftpm_sparkle: true
+      swiftpm_runner: macos-26
+      assert_tag_matches_plist: true
+      zip_name_template: 'OrcaNeedsYou-{TAG}.zip'
+      generate_appcast_glob: swiftpm
+      bot_name: Orca Needs You Release Bot
+      release_title_prefix: ''
