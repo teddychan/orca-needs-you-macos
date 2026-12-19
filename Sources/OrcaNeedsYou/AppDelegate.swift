@@ -115,14 +115,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         button.toolTip = description
     }
 
-    /// The canonical DragonKit block: About, Check for Updates, Settings, Quit. A Debug build
-    /// omits Check for Updates, so it has no route to the production appcast.
+    /// The canonical DragonKit block: About, Check for Updates…, Settings…, Quit, as in the
+    /// agreed menu. A Debug build keeps the item but it only opens the Updates pane: it never
+    /// starts or calls the production updater, so it has no route to the production appcast.
     private var lifecycleItems: [NSMenuItem] {
         DragonAppMenu.items(DragonAppMenu.Config(
             appName: appName,
             onAbout: { [weak self] in self?.openAbout() },
             onSettings: { [weak self] in self?.openSettings() },
-            onCheckForUpdates: AppIdentity.isDebug ? nil : { [weak self] in self?.checkForUpdates() }
+            onCheckForUpdates: { [weak self] in self?.checkForUpdates() }
         ))
     }
 
@@ -136,6 +137,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func checkForUpdates() {
+        guard !AppIdentity.isDebug else {
+            selection.paneID = "updates"
+            settingsController.show()
+            return
+        }
         updater.checkForUpdates()
     }
 

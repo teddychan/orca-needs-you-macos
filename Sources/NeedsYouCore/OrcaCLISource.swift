@@ -30,6 +30,10 @@ public protocol CommandRunner: Sendable {
 /// parallel, list its bots and each bot's Needs you items. A Mac that does not answer in time,
 /// or fails part-way, counts as not reached; its partial items are dropped, so a half-read Mac
 /// never shows a count lower than the truth without the warning.
+///
+/// A whole check ends by about twice the per-call timeout, whatever the calls do: listing the
+/// other Macs, and each Mac's own reading, are each held to the timeout, so one stuck Mac only
+/// costs its own warning and never holds the other Macs' items.
 public struct OrcaCLISource: OrcaSource {
     private let runner: any CommandRunner
     private let localMacName: String
@@ -56,20 +60,23 @@ public struct OrcaCLISource: OrcaSource {
         // Nil when Orca could not list its saved environments: those Macs are then reported as
         // not answering, never left out as if they had nothing.
         let environments: [OrcaJSON.Environment]?
-        do {
-            let result = try await runner.run(["environment", "list", "--json"], timeout: timeout)
-            environments = result.timedOut ? nil : try? OrcaJSON.environments(from: result.stdout)
-        } catch CommandError.toolMissing {
+        switch await withDeadline(timeout, otherwise: Listing.failed, { await self.listEnvironments() }) {
+        case .orcaMissing:
             return SourceSnapshot(items: [], macs: [MacResult(mac: local, status: .orcaMissing)])
-        } catch {
+        case .failed:
             environments = nil
+        case .listed(let found):
+            environments = found
         }
 
         let macs = [local] + (environments ?? []).map { Mac(id: $0.id, name: $0.name) }
         let perMac = await withTaskGroup(of: (Int, MacResult, [NeedsYouItem]).self) { group in
             for (index, mac) in macs.enumerated() {
                 group.addTask {
-                    let (result, items) = await self.fetch(mac)
+                    let unreachable = (MacResult(mac: mac, status: .unreachable), [NeedsYouItem]())
+                    let (result, items) = await withDeadline(self.timeout, otherwise: unreachable) {
+                        await self.fetch(mac)
+                    }
                     return (index, result, items)
                 }
             }
@@ -84,6 +91,25 @@ public struct OrcaCLISource: OrcaSource {
             items: perMac.flatMap { $0.2 },
             macs: perMac.map { $0.1 } + otherMacs
         )
+    }
+
+    private enum Listing: Sendable {
+        case listed([OrcaJSON.Environment])
+        case failed
+        case orcaMissing
+    }
+
+    private func listEnvironments() async -> Listing {
+        do {
+            let result = try await runner.run(["environment", "list", "--json"], timeout: timeout)
+            guard !result.timedOut,
+                  let found = try? OrcaJSON.environments(from: result.stdout) else { return .failed }
+            return .listed(found)
+        } catch CommandError.toolMissing {
+            return .orcaMissing
+        } catch {
+            return .failed
+        }
     }
 
     private func fetch(_ mac: Mac) async -> (MacResult, [NeedsYouItem]) {

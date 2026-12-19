@@ -1,11 +1,16 @@
 import AppKit
 import NeedsYouCore
+import os
 
 /// Runs the checks and holds what the bell, the menu and Settings show. All logic lives in
 /// NeedsYouCore; this only schedules checks and hands their results on.
 @MainActor
 @Observable
 final class AppModel {
+    /// Each check's start, length and per-Mac result (counts only, never item text):
+    /// `log show --predicate 'subsystem == "com.dragonapp.orca-needs-you"' --info --last 1h`.
+    private static let log = Logger(subsystem: "com.dragonapp.orca-needs-you", category: "check")
+
     private(set) var state: NeedsYouState = .initial
     private(set) var isChecking = false
 
@@ -58,7 +63,13 @@ final class AppModel {
             return
         }
         isChecking = true
+        let started = ContinuousClock.now
+        Self.log.info("check started")
         let newState = await store.refresh()
+        let macs = newState.macs.map { "\($0.status)" }.joined(separator: ", ")
+        Self.log.info(
+            "check ended in \(started.duration(to: .now), privacy: .public): \(newState.count) items; macs: \(macs, privacy: .public)"
+        )
         state = newState
         onStateChange?(newState)
         let banners = notifier.banners(for: newState, settings: settings.notifierSettings, now: Date())
