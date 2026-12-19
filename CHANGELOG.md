@@ -9,7 +9,7 @@
 - A menu listing each waiting item, oldest first, with its bot, Mac, wait, title and question,
   and an Open in Orca button that opens the item's chat in Orca.
 - One notification when an item first needs you, silent from 23:30 to 11:00.
-- A yellow bell and a warning when a Mac does not answer; a crossed-out grey bell when Orca is
-  missing or no Mac answers.
+- A yellow bell and a warning when a Mac does not answer, or when Orca cannot list the other
+  Macs; a crossed-out grey bell when Orca is missing or no Mac answers.
 - Settings: launch at login, orange bell, new item banner, quiet hours, check interval, and each
   Mac with its state and item count.

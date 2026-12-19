@@ -12,6 +12,7 @@
 "app.menu.orcaMissing" = "Orca is not installed on this Mac.";
 "app.menu.noMacAnswered" = "No Mac answered. The count may be missing items.";
 "app.menu.macUnreachable.one" = "%@ did not answer. Its items are not counted.";
+"app.menu.otherMacsUnreachable" = "Orca could not list the other Macs. Their items are not counted.";
 "app.menu.macUnreachable.many" = "%@ did not answer. Their items are not counted.";
 
 /* Wait times */
@@ -49,6 +50,7 @@
 
 /* Macs */
 "app.macs.thisMac" = "This Mac";
+"app.macs.otherMacs" = "Other Macs";
 "app.macs.connected.none" = "Connected · no items";
 "app.macs.connected.one" = "Connected · 1 item";
 "app.macs.connected.many" = "Connected · %d items";

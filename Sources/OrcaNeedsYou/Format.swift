@@ -40,7 +40,9 @@ enum Format {
         guard state.checkedAt != nil else { return nil }
         if state.orcaMissing { return L("app.menu.orcaMissing") }
         if state.answeringMacs.isEmpty { return L("app.menu.noMacAnswered") }
-        let missing = state.unreachableMacs.map(\.name)
+        let unreachable = state.unreachableMacs
+        if unreachable.count == 1, unreachable[0].isOtherMacs { return L("app.menu.otherMacsUnreachable") }
+        let missing = unreachable.map(\.name)
         switch missing.count {
         case 0: return nil
         case 1: return String(format: L("app.menu.macUnreachable.one"), missing[0])

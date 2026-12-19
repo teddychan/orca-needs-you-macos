@@ -77,11 +77,17 @@ public enum OrcaJSON {
                 number: Int(number(row["number"]) ?? 0),
                 title: (row["title"] as? String) ?? "",
                 question: question(from: row["question"]),
-                status: (row["status"] as? String) ?? "",
+                status: status(from: row["status"]),
                 since: Date(timeIntervalSince1970: millis / 1000),
                 chatID: (chat?["id"] as? String).flatMap { $0.isEmpty ? nil : $0 }
             )
         }
+    }
+
+    /// The status in one spelling: Orca writes `needs_you`, its `--status` flag takes
+    /// `needs-you`; both read as `needs-you`.
+    static func status(from value: Any?) -> String {
+        ((value as? String) ?? "").lowercased().replacingOccurrences(of: "_", with: "-")
     }
 
     /// The question line. Orca may give it as text, as an object with the text in it, or as a

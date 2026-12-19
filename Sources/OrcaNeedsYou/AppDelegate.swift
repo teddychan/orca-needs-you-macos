@@ -13,7 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var model = AppModel(
         source: OrcaCLISource(
             runner: runner,
-            localMacName: Host.current().localizedName ?? L("app.macs.thisMac")
+            localMacName: Host.current().localizedName ?? L("app.macs.thisMac"),
+            otherMacsName: L("app.macs.otherMacs")
         ),
         settings: settings,
         poster: poster
