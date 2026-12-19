@@ -32,6 +32,16 @@ struct OrcaJSONTests {
         #expect(try OrcaJSON.items(from: Fixture.data("items-basil-paused"))[0].question == "Take the river path?")
     }
 
+    @Test func orcaSpellsTheStatusWithAnUnderscoreAndBothSpellingsMeanNeedsYou() throws {
+        let items = try OrcaJSON.items(from: Fixture.data("items-mixed-status"))
+        #expect(items.map(\.status) == ["needs-you", "needs-you", "waiting"])
+    }
+
+    @Test func aQuestionAsOrcaSendsIt() throws {
+        #expect(try OrcaJSON.items(from: Fixture.data("items-cora-remote"))[0].question
+            == "Move the old jars to the cellar?")
+    }
+
     @Test func emptyList() throws {
         #expect(try OrcaJSON.items(from: Fixture.data("items-empty")).isEmpty)
     }
@@ -64,7 +74,8 @@ struct OrcaCLISourceTests {
 
     private func source(_ replies: [String: ScriptedRunner.Reply]) -> (OrcaCLISource, ScriptedRunner) {
         let runner = ScriptedRunner(replies)
-        return (OrcaCLISource(runner: runner, localMacName: "Test Studio", timeout: .seconds(1)), runner)
+        return (OrcaCLISource(runner: runner, localMacName: "Test Studio", otherMacsName: "Other Macs",
+                              timeout: .seconds(1)), runner)
     }
 
     private var healthy: [String: ScriptedRunner.Reply] {
@@ -128,6 +139,41 @@ struct OrcaCLISourceTests {
         let (source, _) = source(replies)
         let snapshot = await source.fetchAll()
         #expect(snapshot.macs.map(\.mac.name) == ["Test Studio"])
+    }
+
+    @Test func itemsAsOrcaSpellsThemAreShownAndOthersLeftOut() async {
+        let runner = ScriptedRunner([
+            "environment list --json": .fixture("environment-list-empty"),
+            "bot list --json": .fixture("bot-list-remote"),
+            itemsCall("Cora - Keeper"): .fixture("items-mixed-status"),
+        ])
+        let source = OrcaCLISource(runner: runner, localMacName: "Test Studio")
+        let snapshot = await source.fetchAll()
+        #expect(snapshot.items.map(\.uid) == ["item-ada-30", "item-ada-31"])
+        #expect(snapshot.macs.map(\.status) == [.ok(itemCount: 2)])
+    }
+
+    @Test(arguments: [ScriptedRunner.Reply.fail, .timeout, .fixture("error")])
+    func aFailedListOfOtherMacsIsAWarningNotSilence(_ reply: ScriptedRunner.Reply) async {
+        var replies = healthy
+        replies["environment list --json"] = reply
+        let (source, _) = source(replies)
+        let snapshot = await source.fetchAll()
+        #expect(snapshot.items.count == 3)
+        #expect(snapshot.macs.map(\.status) == [.ok(itemCount: 3), .unreachable])
+        #expect(snapshot.macs.last?.mac == Mac.otherMacs(named: "Other Macs"))
+        let state = NeedsYouStore.state(from: snapshot, checkedAt: Date())
+        #expect(state.bell == .warning(count: 3))
+    }
+
+    @Test func noMacAnsweringIsTheCrossedBellNotAnEmptyList() async {
+        let (source, _) = source([
+            "environment list --json": .fail,
+            "bot list --json": .fail,
+        ])
+        let snapshot = await source.fetchAll()
+        let state = NeedsYouStore.state(from: snapshot, checkedAt: Date())
+        #expect(state.bell == .missing)
     }
 
     @Test func itemsNotNeedsYouAreLeftOut() async {
