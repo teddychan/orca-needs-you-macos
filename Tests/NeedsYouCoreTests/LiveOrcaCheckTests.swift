@@ -72,3 +72,34 @@ struct LiveOrcaCheckTests {
         }
     }
 }
+
+/// Runs the real source over Orca replies recorded earlier, to see what the app would have
+/// shown at that moment. Off by default: `NEEDS_YOU_REPLAY_DIR=<folder> swift test --filter Replay`.
+/// The folder holds one file per call, named by its arguments joined with `_` plus `.json`
+/// (for example `agent_list_--json_--environment_<id>.json`); a call with no file fails.
+@Suite("A check replayed from recorded Orca replies")
+struct ReplayedOrcaCheckTests {
+    static let folder = ProcessInfo.processInfo.environment["NEEDS_YOU_REPLAY_DIR"]
+
+    struct FolderRunner: CommandRunner {
+        let folder: URL
+        func run(_ arguments: [String], timeout: Duration) async throws -> CommandResult {
+            let file = folder.appendingPathComponent(arguments.joined(separator: "_") + ".json")
+            guard let data = try? Data(contentsOf: file) else {
+                return CommandResult(exitCode: 1, stdout: Data("not recorded".utf8))
+            }
+            return CommandResult(exitCode: 0, stdout: data)
+        }
+    }
+
+    @Test(.enabled(if: folder != nil)) func printWhatTheBellWouldList() async {
+        let runner = FolderRunner(folder: URL(fileURLWithPath: Self.folder ?? ""))
+        let snapshot = await OrcaCLISource(runner: runner, localMacName: "This Mac").fetchAll()
+        for result in snapshot.macs { print("replay mac: \(result.mac.name): \(result.status)") }
+        for item in snapshot.items {
+            let open = OpenPlan.plan(for: item).arguments?.joined(separator: " ") ?? "none"
+            print("replay item: \(item.botName) · \(item.mac.name) · \(item.title) · open: \(open)")
+        }
+        #expect(snapshot.macs.allSatisfy { $0.status != .unreachable })
+    }
+}
