@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (2026-12-20)
+
+### Fixed
+
+- Open in Orca seemed to do nothing for an item on another Mac. Orca opens that item's chat in
+  Orca on the Mac it lives on, because Orca on this Mac can't show another Mac's chats, and the
+  menu now tells you so.
+- When Open in Orca can't show a chat, the menu opens and says why: Orca's own error, no answer
+  in time, or Orca not installed.
+
 ## 1.0.0 (2026-12-19)
 
 ### Added

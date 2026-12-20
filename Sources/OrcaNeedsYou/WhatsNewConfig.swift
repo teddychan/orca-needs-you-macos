@@ -7,14 +7,12 @@ enum WhatsNewConfig {
         // No `version:`: the heading reads CFBundleShortVersionString, so it always matches
         // the build.
         WhatsNewContent(
-            date: "2026-12-19",
+            date: "2026-12-20",
             summary: L("app.whatsNew.summary"),
             sections: [
-                ChangeSection(kind: .added, entries: [
-                    L("app.whatsNew.added1"),
-                    L("app.whatsNew.added2"),
-                    L("app.whatsNew.added3"),
-                    L("app.whatsNew.added4"),
+                ChangeSection(kind: .fixed, entries: [
+                    L("app.whatsNew.fixed1"),
+                    L("app.whatsNew.fixed2"),
                 ]),
             ]
         )

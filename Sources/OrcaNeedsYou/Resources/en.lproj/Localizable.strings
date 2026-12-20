@@ -74,8 +74,6 @@
 "app.uninstall.item.notifications" = "Its notifications in Notification Centre";
 
 /* What's New */
-"app.whatsNew.summary" = "The first release: see every Orca item that waits on you, from the menu bar.";
-"app.whatsNew.added1" = "A bell in the menu bar that rings, turns orange and shows how many items need you, from every bot on every Mac your Orca is linked to.";
-"app.whatsNew.added2" = "A menu listing each waiting item, oldest first, with its bot, Mac, wait, title and question, and an Open in Orca button.";
-"app.whatsNew.added3" = "One notification when an item first needs you, silent from 23:30 to 11:00.";
-"app.whatsNew.added4" = "A yellow bell when a Mac does not answer, so a missing Mac never looks like zero items.";
+"app.whatsNew.summary" = "Open in Orca now always tells you what happened.";
+"app.whatsNew.fixed1" = "Open in Orca no longer seems to do nothing for an item on another Mac. Its chat opens in Orca on that Mac, and the menu tells you so.";
+"app.whatsNew.fixed2" = "If Open in Orca can't show a chat, the menu opens and says why.";
