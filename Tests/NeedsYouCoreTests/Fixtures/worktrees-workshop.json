@@ -1,0 +1,5 @@
+{"id":"req-32","ok":true,"result":{"worktrees":[
+ {"id":"repo-shelves::/work/shelves/master-jars","displayName":"Master Chat Jar Count","comment":"bot:cora","botOwner":{"installationId":"install-1","botId":"bot-cora","how":"created","originChatSessionId":"session-cora-home"}},
+ {"id":"repo-shelves::/work/shelves/tidy-labels","displayName":"Tidy labels","comment":"","botOwner":null},
+ {"id":"repo-shelves::/work/shelves","displayName":"main","isMainWorktree":true}
+],"totalCount":3,"truncated":false},"_meta":{"runtimeId":"runtime-2"}}

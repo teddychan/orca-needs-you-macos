@@ -108,7 +108,9 @@ final class ScriptedRunner: CommandRunner, @unchecked Sendable {
 
     func run(_ arguments: [String], timeout: Duration) async throws -> CommandResult {
         lock.withLock { calls.append(arguments) }
-        switch replies[arguments.joined(separator: " ")] ?? fallback {
+        // A Mac with no agents waiting unless a test says otherwise.
+        let unscripted: Reply = arguments.starts(with: ["agent", "list"]) ? .fixture("agents-none") : fallback
+        switch replies[arguments.joined(separator: " ")] ?? unscripted {
         case .fixture(let name):
             return CommandResult(exitCode: 0, stdout: try Fixture.data(name))
         case .failedWith(let name):
