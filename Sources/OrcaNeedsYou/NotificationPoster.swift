@@ -71,7 +71,8 @@ private struct Payload: Sendable {
             botName: bot,
             mac: Mac(id: macID, name: macName),
             since: Date(),
-            chatID: info["chatID"] as? String
+            chatID: info["chatID"] as? String,
+            worktreeID: info["worktreeID"] as? String
         )
     }
 
@@ -85,6 +86,7 @@ private struct Payload: Sendable {
             "title": item.title,
         ]
         if let chatID = item.chatID { info["chatID"] = chatID }
+        if let worktreeID = item.worktreeID { info["worktreeID"] = worktreeID }
         return info
     }
 }

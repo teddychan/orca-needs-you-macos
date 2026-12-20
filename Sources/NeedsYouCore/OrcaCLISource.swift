@@ -27,7 +27,8 @@ public protocol CommandRunner: Sendable {
 /// Orca's ports or files, so the tool's own sign-in and pairing rules apply.
 ///
 /// One check: list the saved environments, then for this Mac and each environment, in
-/// parallel, list its bots and each bot's Needs you items. A Mac that does not answer in time,
+/// parallel, list its bots, each bot's Needs you items, and the chats whose agent waits on the
+/// owner (Orca counts those in its "needs you" badge too). A Mac that does not answer in time,
 /// or fails part-way, counts as not reached; its partial items are dropped, so a half-read Mac
 /// never shows a count lower than the truth without the warning.
 ///
@@ -40,14 +41,17 @@ public struct OrcaCLISource: OrcaSource {
     private let otherMacsName: String
     private let timeout: Duration
     private let botsInParallel: Int
+    private let now: @Sendable () -> Date
 
     public init(
         runner: any CommandRunner,
         localMacName: String,
         otherMacsName: String = "Other Macs",
         timeout: Duration = .seconds(20),
-        botsInParallel: Int = 4
+        botsInParallel: Int = 4,
+        now: @escaping @Sendable () -> Date = Date.init
     ) {
+        self.now = now
         self.runner = runner
         self.localMacName = localMacName
         self.otherMacsName = otherMacsName
@@ -127,6 +131,8 @@ public struct OrcaCLISource: OrcaSource {
             return unreachable
         }
 
+        async let waitingChats = fetchWaitingChats(on: mac, environment: environment, bots: bots)
+
         // Every bot counts, paused ones included.
         // At most `botsInParallel` calls at a time on one Mac.
         let fetched: [NeedsYouItem]? = await withTaskGroup(of: [NeedsYouItem]?.self) { group in
@@ -145,8 +151,68 @@ public struct OrcaCLISource: OrcaSource {
             }
             return failed ? nil : items
         }
-        guard let items = fetched else { return unreachable }
-        return (MacResult(mac: mac, status: .ok(itemCount: items.count)), items)
+        let chats = await waitingChats
+        guard let items = fetched, let chats else { return unreachable }
+        let all = items + chats
+        return (MacResult(mac: mac, status: .ok(itemCount: all.count)), all)
+    }
+
+    /// How long Orca keeps counting a terminal agent that reported it is waiting, with no word
+    /// since. A chat keeps counting until it moves on.
+    static let terminalWaitCounts: TimeInterval = 30 * 60
+
+    /// The chats and agents on one Mac that stopped to ask the owner something, as Orca counts
+    /// them in its own "needs you" badge. Nil when the list could not be read, so the caller
+    /// marks the Mac not reached rather than showing fewer than Orca does.
+    private func fetchWaitingChats(
+        on mac: Mac,
+        environment: [String],
+        bots: [OrcaJSON.Bot]
+    ) async -> [NeedsYouItem]? {
+        guard let result = try? await runner.run(["agent", "list", "--json"] + environment, timeout: timeout),
+              !result.timedOut,
+              let agents = try? OrcaJSON.agents(from: result.stdout) else { return nil }
+        let checkedAt = now()
+        let waiting = agents.filter { agent in
+            guard agent.state == "waiting" || agent.state == "blocked" else { return false }
+            return agent.kind == "chat"
+                || checkedAt.timeIntervalSince(agent.updatedAt) <= Self.terminalWaitCounts
+        }
+        guard !waiting.isEmpty else { return [] }
+
+        // Which bot owns a workspace is only in the workspace list. Without it a chat still
+        // shows, under its workspace's name.
+        var owners: [String: String] = [:]
+        if waiting.contains(where: { !$0.isInFolder }),
+           let result = try? await runner.run(
+               ["worktree", "list", "--json", "--limit", "1000"] + environment, timeout: timeout),
+           !result.timedOut,
+           let found = try? OrcaJSON.worktreeOwners(from: result.stdout) {
+            owners = found
+        }
+        let botNames = Dictionary(bots.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let homes = Set(bots.map(\.name))
+
+        return waiting.map { agent in
+            let uid = "agent:" + (agent.sessionID ?? agent.paneKey)
+            if agent.isInFolder {
+                // A bot's home is named after the bot, and its chats open as the bot's chats.
+                let isHome = homes.contains(agent.workspace)
+                return NeedsYouItem(
+                    uid: uid, number: 0, title: agent.title, question: agent.lastMessage,
+                    botName: agent.workspace, mac: mac, since: agent.updatedAt,
+                    chatID: isHome ? agent.sessionID : nil
+                )
+            }
+            let bot = owners[agent.worktreeID].flatMap { botNames[$0] }
+            return NeedsYouItem(
+                uid: uid, number: 0,
+                title: bot != nil && !agent.workspace.isEmpty ? agent.workspace : agent.title,
+                question: agent.lastMessage,
+                botName: bot ?? agent.workspace, mac: mac, since: agent.updatedAt,
+                chatID: nil, worktreeID: agent.worktreeID
+            )
+        }
     }
 
     /// Nil when the call failed, so the caller can mark the Mac not reached.

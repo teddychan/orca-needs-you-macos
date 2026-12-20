@@ -84,6 +84,67 @@ public enum OrcaJSON {
         }
     }
 
+    /// One agent from `agent list`: a chat or a terminal agent in one of Orca's workspaces.
+    public struct Agent: Equatable, Sendable {
+        /// Orca's session id; a terminal agent has none until it first reports to Orca.
+        public let sessionID: String?
+        public let paneKey: String
+        /// `chat` or `terminal`.
+        public let kind: String
+        /// `working`, `blocked`, `waiting` or `done`.
+        public let state: String
+        public let worktreeID: String
+        /// The workspace's name as Orca's sidebar shows it; a bot's home is named after the bot.
+        public let workspace: String
+        public let title: String
+        public let lastMessage: String?
+        public let updatedAt: Date
+
+        /// A bot's home is a folder workspace; every other chat lives in a worktree.
+        public var isInFolder: Bool { worktreeID.hasPrefix("folder:") }
+    }
+
+    public static func agents(from data: Data) throws -> [Agent] {
+        let result = try unwrap(data)
+        guard let rows = result["agents"] as? [[String: Any]] else { throw ParseError.malformed }
+        return rows.compactMap { row in
+            guard let paneKey = row["paneKey"] as? String, !paneKey.isEmpty,
+                  let worktreeID = row["worktreeId"] as? String, !worktreeID.isEmpty,
+                  let millis = number(row["updatedAt"]) else { return nil }
+            let workspace = (row["workspace"] as? String) ?? ""
+            return Agent(
+                sessionID: (row["orcaSessionId"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+                paneKey: paneKey,
+                kind: (row["kind"] as? String) ?? "",
+                state: ((row["state"] as? String) ?? "").lowercased(),
+                worktreeID: worktreeID,
+                workspace: workspace,
+                title: (row["title"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? workspace,
+                lastMessage: question(from: row["lastAssistantMessage"]),
+                updatedAt: Date(timeIntervalSince1970: millis / 1000)
+            )
+        }
+    }
+
+    /// Which bot owns each workspace, by the bot's id, from `worktree list`.
+    public static func worktreeOwners(from data: Data) throws -> [String: String] {
+        let result = try unwrap(data)
+        guard let rows = result["worktrees"] as? [[String: Any]] else { throw ParseError.malformed }
+        var owners: [String: String] = [:]
+        for row in rows {
+            guard let id = row["id"] as? String,
+                  let owner = row["botOwner"] as? [String: Any],
+                  let botID = owner["botId"] as? String, !botID.isEmpty else { continue }
+            owners[id] = botID
+        }
+        return owners
+    }
+
+    /// Whether Orca answered a command with success; its error otherwise.
+    public static func succeeded(_ data: Data) throws {
+        _ = try unwrap(data)
+    }
+
     /// Whether `bot chats open --focus` made the chat the active tab of the Orca window it
     /// opened in.
     public static func openedChatIsFocused(from data: Data) throws -> Bool {

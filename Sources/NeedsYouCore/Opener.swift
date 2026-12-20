@@ -20,8 +20,16 @@ public struct OpenPlan: Equatable, Sendable {
     }
 
     public static func plan(for item: NeedsYouItem) -> OpenPlan {
-        guard let chatID = item.chatID else { return OpenPlan(arguments: nil) }
-        var arguments = ["bot", "chats", "open", chatID, "--bot", item.botName, "--focus", "--json"]
+        var arguments: [String]
+        if let chatID = item.chatID {
+            arguments = ["bot", "chats", "open", chatID, "--bot", item.botName, "--focus", "--json"]
+        } else if let worktreeID = item.worktreeID {
+            // A chat waiting in a workspace is not one of the bot's own chats: Orca shows it by
+            // opening its workspace.
+            arguments = ["worktree", "activate", "--worktree", "id:\(worktreeID)", "--json"]
+        } else {
+            return OpenPlan(arguments: nil)
+        }
         if !item.mac.isLocal {
             arguments += ["--environment", item.mac.id]
         }
@@ -95,7 +103,10 @@ public struct ItemOpener: Sendable {
         if result.timedOut { return .failed(.timedOut) }
         let focused: Bool
         do {
-            focused = try OrcaJSON.openedChatIsFocused(from: result.stdout)
+            // Opening a workspace shows it in front; only a bot chat reports whether it did.
+            focused = item.chatID == nil
+                ? try { try OrcaJSON.succeeded(result.stdout); return true }()
+                : try OrcaJSON.openedChatIsFocused(from: result.stdout)
         } catch OrcaJSON.ParseError.orcaError(_, let message) {
             return .failed(.orca(message: message))
         } catch {

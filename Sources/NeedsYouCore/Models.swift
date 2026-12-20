@@ -32,7 +32,9 @@ public struct Mac: Hashable, Sendable, Identifiable {
     public var isOtherMacs: Bool { id == Mac.otherMacsID }
 }
 
-/// An item that waits on the owner ("Needs you"), from one bot on one Mac.
+/// Something that waits on the owner ("Needs you") on one Mac: a bot's item with that status,
+/// or a chat whose agent stopped to ask the owner (Orca's agent state `waiting` or `blocked`).
+/// Orca counts both in its own "needs you" badge, so the bell lists both.
 public struct NeedsYouItem: Hashable, Sendable, Identifiable {
     /// An item is the same item only on the same Mac: `uid` plus the Mac it came from.
     public struct ID: Hashable, Sendable, Codable {
@@ -55,6 +57,9 @@ public struct NeedsYouItem: Hashable, Sendable, Identifiable {
     public let since: Date
     /// The chat the item lives in, when Orca reports one. The opener lands there.
     public let chatID: String?
+    /// For a waiting chat in a workspace (not a bot's home), the workspace Orca opens to show
+    /// it. Bot chats and items use `chatID` instead.
+    public let worktreeID: String?
 
     public var id: ID { ID(uid: uid, macID: mac.id) }
 
@@ -66,7 +71,8 @@ public struct NeedsYouItem: Hashable, Sendable, Identifiable {
         botName: String,
         mac: Mac,
         since: Date,
-        chatID: String?
+        chatID: String?,
+        worktreeID: String? = nil
     ) {
         self.uid = uid
         self.number = number
@@ -76,6 +82,7 @@ public struct NeedsYouItem: Hashable, Sendable, Identifiable {
         self.mac = mac
         self.since = since
         self.chatID = chatID
+        self.worktreeID = worktreeID
     }
 }
 
