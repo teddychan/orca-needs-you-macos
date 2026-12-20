@@ -19,7 +19,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings: settings,
         poster: poster
     )
-    private lazy var opener = OrcaOpener(runner: runner, locator: OrcaToolLocator())
+    private lazy var opener = OrcaOpener(
+        opener: ItemOpener(runner: runner),
+        locator: OrcaToolLocator(),
+        onMessage: { [weak self] message in self?.showOpenMessage(message) }
+    )
+    /// The Open in Orca message the open menu was built with, dropped when that menu closes.
+    private var messageInOpenMenu: String?
     private let updater = DragonUpdater()
     private var statusItem: NSStatusItem?
 
@@ -107,6 +113,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !AppIdentity.isDebug { updater.start() }
     }
 
+    /// Open in Orca did not end with the chat in front here: say why in the menu, and open the
+    /// menu so it is seen at once rather than at the next click.
+    private func showOpenMessage(_ message: String) {
+        model.openMessage = message
+        DispatchQueue.main.async { [weak self] in
+            self?.statusItem?.button?.performClick(nil)
+        }
+    }
+
     private func updateBell(_ state: NeedsYouState) {
         guard let button = statusItem?.button else { return }
         button.image = BellImage.image(for: state.bell, orange: settings.orangeBell)
@@ -158,6 +173,7 @@ extension AppDelegate: NSMenuDelegate {
     /// Rebuilt on every open: the panel with the latest snapshot, then the DragonKit block.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        messageInOpenMenu = model.openMessage
 
         let panel = MenuPanelView(
             model: model,
@@ -176,6 +192,12 @@ extension AppDelegate: NSMenuDelegate {
 
         menu.addItem(.separator())
         for item in lifecycleItems { menu.addItem(item) }
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        guard let shown = messageInOpenMenu else { return }
+        messageInOpenMenu = nil
+        if model.openMessage == shown { model.openMessage = nil }
     }
 }
 

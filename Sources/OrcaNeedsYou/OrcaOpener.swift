@@ -1,20 +1,21 @@
 import AppKit
 import NeedsYouCore
 
-/// Opens an item in Orca: its chat on the Mac it lives on, then Orca brought forward. It only
+/// Opens an item in Orca: its chat on the Mac it lives on, then this Mac's Orca brought
+/// forward when the chat is here. Anything else comes back as a message for the menu. It only
 /// opens; nothing is answered or changed.
 @MainActor
 struct OrcaOpener {
-    let runner: any CommandRunner
+    let opener: ItemOpener
     let locator: OrcaToolLocator
+    /// Called with the message to show in the menu, when the outcome needs one.
+    let onMessage: (String) -> Void
 
     func open(_ item: NeedsYouItem) {
-        let plan = OpenPlan.plan(for: item)
         Task {
-            if let arguments = plan.arguments {
-                _ = try? await runner.run(arguments, timeout: .seconds(15))
-            }
-            if plan.activatesOrca { activateOrca() }
+            let outcome = await opener.open(item)
+            if outcome.bringsOrcaForward { activateOrca() }
+            if outcome.needsMessage { onMessage(Format.openMessage(outcome, item: item)) }
         }
     }
 

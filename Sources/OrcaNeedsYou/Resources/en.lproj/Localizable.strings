@@ -15,6 +15,14 @@
 "app.menu.otherMacsUnreachable" = "Orca could not list the other Macs. Their items are not counted.";
 "app.menu.macUnreachable.many" = "%@ did not answer. Their items are not counted.";
 
+/* Open in Orca: what the menu says when the chat is not in front on this Mac */
+"app.open.onOtherMac" = "This item is on %1$@. Its chat is now open in Orca on %1$@, because Orca on this Mac can't show another Mac's chats.";
+"app.open.noChatOnOtherMac" = "This item is on %@ and has no chat. Open it in Orca on %@.";
+"app.open.notFocused" = "Orca opened the chat but didn't switch to it. Look in %@'s tabs.";
+"app.open.timedOut" = "Orca didn't answer in time. Try again.";
+"app.open.orcaError" = "Orca couldn't open the chat: %@";
+"app.open.failed" = "Orca couldn't open the chat.";
+
 /* Wait times */
 "app.wait.now" = "now";
 "app.wait.minutes" = "%d min";

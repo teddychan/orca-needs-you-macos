@@ -13,6 +13,9 @@ final class AppModel {
 
     private(set) var state: NeedsYouState = .initial
     private(set) var isChecking = false
+    /// What the last Open in Orca came to, when it did not simply show the chat. The menu shows
+    /// it once, opened for it, and drops it when that menu closes.
+    var openMessage: String?
 
     @ObservationIgnored private let store: NeedsYouStore
     @ObservationIgnored private var notifier = Notifier()

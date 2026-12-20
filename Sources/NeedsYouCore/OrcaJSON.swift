@@ -84,6 +84,13 @@ public enum OrcaJSON {
         }
     }
 
+    /// Whether `bot chats open --focus` made the chat the active tab of the Orca window it
+    /// opened in.
+    public static func openedChatIsFocused(from data: Data) throws -> Bool {
+        let result = try unwrap(data)
+        return (result["focused"] as? Bool) ?? false
+    }
+
     /// The status in one spelling: Orca writes `needs_you`, its `--status` flag takes
     /// `needs-you`; both read as `needs-you`.
     static func status(from value: Any?) -> String {

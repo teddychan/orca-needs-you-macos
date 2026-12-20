@@ -37,4 +37,38 @@ struct LiveOrcaCheckTests {
         #expect(snapshot.macs.allSatisfy { $0.status != .orcaMissing })
         #expect(snapshot.macs.first?.status != .unreachable)
     }
+
+    /// Opens the first Needs you item with a chat on this Mac and on another Mac, the way the
+    /// app does from Finder, and checks what a person would see. It switches Orca's tab to
+    /// those chats, so it has its own switch: `NEEDS_YOU_LIVE_OPEN=1 swift test --filter Live`.
+    static let openEnabled = ProcessInfo.processInfo.environment["NEEDS_YOU_LIVE_OPEN"] == "1"
+
+    @Test(.enabled(if: openEnabled)) func openInOrcaShowsALocalChatAndSaysWhereAnotherMacsChatOpened() async {
+        let user = NSUserName()
+        let finderEnvironment = [
+            "HOME": NSHomeDirectory(), "USER": user, "LOGNAME": user, "SHELL": "/bin/zsh",
+            "TMPDIR": NSTemporaryDirectory(), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        ]
+        let locator = OrcaToolLocator()
+        let runner = ProcessCommandRunner(locate: { locator.locate() }, environment: finderEnvironment)
+        let snapshot = await OrcaCLISource(runner: runner, localMacName: "This Mac").fetchAll()
+        let opener = ItemOpener(runner: runner)
+
+        let local = snapshot.items.first { $0.mac.isLocal && $0.chatID != nil }
+        let remote = snapshot.items.first { !$0.mac.isLocal && $0.chatID != nil }
+        if let local {
+            let outcome = await opener.open(local)
+            print("live open, this Mac: \(outcome)")
+            #expect(outcome == .shown)
+        } else {
+            print("live open, this Mac: no Needs you item with a chat to open")
+        }
+        if let remote {
+            let outcome = await opener.open(remote)
+            print("live open, other Mac: \(outcome == .openedOnItsMac(remote.mac) ? "opened on its own Mac" : "\(outcome)")")
+            #expect(outcome == .openedOnItsMac(remote.mac))
+        } else {
+            print("live open, other Mac: no Needs you item with a chat to open")
+        }
+    }
 }

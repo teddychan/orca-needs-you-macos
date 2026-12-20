@@ -17,6 +17,15 @@ struct MenuPanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
+            if let message = model.openMessage {
+                Label(message, systemImage: "info.circle.fill")
+                    .font(.callout)
+                    .labelStyle(.titleAndIcon)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                .background(.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
             if let problem = Format.problem(model.state) {
                 Label(problem, systemImage: "exclamationmark.triangle.fill")
                     .font(.callout)

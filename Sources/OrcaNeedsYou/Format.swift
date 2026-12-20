@@ -50,6 +50,20 @@ enum Format {
         }
     }
 
+    /// What the menu says after Open in Orca, for an outcome that needs a message.
+    static func openMessage(_ outcome: OpenOutcome, item: NeedsYouItem) -> String {
+        switch outcome {
+        case .shown, .noChat: return ""
+        case .notFocused: return String(format: L("app.open.notFocused"), item.botName)
+        case .openedOnItsMac(let mac): return String(format: L("app.open.onOtherMac"), mac.name)
+        case .noChatOnItsMac(let mac): return String(format: L("app.open.noChatOnOtherMac"), mac.name, mac.name)
+        case .failed(.orcaMissing): return L("app.menu.orcaMissing")
+        case .failed(.timedOut): return L("app.open.timedOut")
+        case .failed(.orca(let message)): return String(format: L("app.open.orcaError"), message)
+        case .failed(.unreadable): return L("app.open.failed")
+        }
+    }
+
     static func macStatus(_ status: MacStatus) -> String {
         switch status {
         case .ok(let count):
