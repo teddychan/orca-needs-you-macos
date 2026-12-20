@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 (2026-12-20)
+
+### Fixed
+
+- The bell could say "Nothing needs you" while Orca showed something waiting. Orca also counts
+  a chat that has stopped to ask you a question or for permission, and the bell now lists those
+  chats too, under the bot that owns them. Open in Orca opens the chat's workspace on the Mac it
+  runs on.
+
 ## 1.0.1 (2026-12-20)
 
 ### Fixed

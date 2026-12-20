@@ -74,6 +74,5 @@
 "app.uninstall.item.notifications" = "Its notifications in Notification Centre";
 
 /* What's New */
-"app.whatsNew.summary" = "Open in Orca now always tells you what happened.";
-"app.whatsNew.fixed1" = "Open in Orca no longer seems to do nothing for an item on another Mac. Its chat opens in Orca on that Mac, and the menu tells you so.";
-"app.whatsNew.fixed2" = "If Open in Orca can't show a chat, the menu opens and says why.";
+"app.whatsNew.summary" = "The bell now counts what Orca counts.";
+"app.whatsNew.fixed1" = "A chat that stops to ask you a question or for permission now shows in the bell, the same as in Orca's own count, and Open in Orca takes you to it.";
