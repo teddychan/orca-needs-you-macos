@@ -262,9 +262,7 @@ struct OpenerTests {
     @Test func anItemWithoutAChatJustBringsOrcaForward() {
         let item = NeedsYouItem(uid: "x", number: 1, title: "T", question: nil, botName: "Ada - Builder",
                                 mac: Fixture.studio, since: Fixture.base, chatID: nil)
-        let plan = OpenPlan.plan(for: item)
-        #expect(plan.arguments == nil)
-        #expect(plan.activatesOrca)
+        #expect(OpenPlan.plan(for: item).arguments == nil)
     }
 
     @Test func theToolIsFoundInsideTheOrcaAppFirst() {

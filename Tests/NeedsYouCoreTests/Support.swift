@@ -86,6 +86,8 @@ enum Fixture {
 final class ScriptedRunner: CommandRunner, @unchecked Sendable {
     enum Reply {
         case fixture(String)
+        /// Exits 1 with this fixture as its reply, as Orca does for an error.
+        case failedWith(String)
         case timeout
         case missingTool
         case fail
@@ -109,6 +111,8 @@ final class ScriptedRunner: CommandRunner, @unchecked Sendable {
         switch replies[arguments.joined(separator: " ")] ?? fallback {
         case .fixture(let name):
             return CommandResult(exitCode: 0, stdout: try Fixture.data(name))
+        case .failedWith(let name):
+            return CommandResult(exitCode: 1, stdout: try Fixture.data(name))
         case .timeout:
             return CommandResult(exitCode: 15, stdout: Data(), timedOut: true)
         case .missingTool:
