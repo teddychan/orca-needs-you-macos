@@ -3,13 +3,13 @@
     <channel>
         <title>Orca Needs You</title>
         <item>
-            <title>1.0.1</title>
-            <pubDate>Sun, 20 Dec 2026 03:19:43 +0000</pubDate>
-            <sparkle:version>20</sparkle:version>
-            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <title>1.0.2</title>
+            <pubDate>Sun, 20 Dec 2026 04:14:22 +0000</pubDate>
+            <sparkle:version>25</sparkle:version>
+            <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/teddychan/orca-needs-you-macos/releases/download/v1.0.1/OrcaNeedsYou-v1.0.1.zip" length="1704369" type="application/octet-stream" sparkle:edSignature="FmSc7IDXMbcUN3YIFeYZf+NuWBhy1N2KWpSC8P6u2lsqjK1HMAkO6QR5VK+PQieobCRkFTx8b+l6Dhh85VATDA=="/>
+            <enclosure url="https://github.com/teddychan/orca-needs-you-macos/releases/download/v1.0.2/OrcaNeedsYou-v1.0.2.zip" length="1718079" type="application/octet-stream" sparkle:edSignature="IAxblU44kxYn2Y+5Qyg/CuKtNSSjIRJdAJJV+REJidR3ufdZnwx6+7ZeHXuqw6Wt39+l9XTQMdBIc5vygMg+BQ=="/>
         </item>
     </channel>
 </rss>
